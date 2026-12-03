@@ -1,0 +1,61 @@
+# SPLICE: the overlapping word chain
+
+A short browser word game. Build one long chain of words where **every word must start with the end of the word before**, then watch the whole chain fuse into a single ribbon word: `STARE` + `REACT` + `ACTOR` + `ORBIT` → `STAREACTORBIT`.
+
+## The twist
+
+You don't just chain words, you overlap them. The more letters a new word shares with the end of the last one, the more it scores:
+
+| Letters shared | Example            | Multiplier | Fuse bonus |
+|----------------|--------------------|-----------:|-----------:|
+| 1              | ACTO**R** → **R**OCKET | ×1 | none |
+| 2              | STA**RE** → **RE**ACT  | ×2 | +2 s |
+| 3              | RE**ACT** → **ACT**OR  | ×3 | +4 s |
+| 4 or more      | W**INTER** → **INTER**EST | ×5 | +6 s |
+
+Points for a word = its letters × the multiplier.
+
+## Rules
+
+1. A round opens with one word. A 90-second fuse starts burning.
+2. Type a word that begins with the last letters of the chain's newest word. The game finds the longest overlap for you, and as you type it lines your letters up under the shared ones and shows the multiplier you're heading for.
+3. Words need 3+ letters, can't repeat, can't hide entirely inside the previous word, and must be in the bundled 1,700-word SPLICE list (`game/src/words.js`).
+4. Overlaps of 2+ letters add time to the fuse. When it burns out, the round ends and you see your score, biggest overlap, best word and the whole fused chain.
+5. Stuck? A hint shows how a good next word starts and costs 5 seconds. At a true dead end, the hint cuts the chain and you carry on from a fresh word.
+
+## Controls
+
+- **A–Z**: type
+- **Enter**: splice the word (also starts a round)
+- **Backspace**: delete a letter
+- **?** or **Tab**: hint (−5 s)
+- **Esc**: end the round
+- **Mouse**: click the on-screen keyboard, Splice, Hint and End keys, and the menu buttons
+- **H** on the end screen: back to how to play
+
+## Run it
+
+```
+node serve.ts
+```
+
+Then open http://localhost:8080. No install, no build step, no network: everything (including the Rubik font, under the SIL Open Font License) is a file under `game/`.
+
+Screenshot scenes are real game screens staged with scripted keystrokes: `?shot=start`, `?shot=play`, `?shot=miss`, `?shot=end` (see `shots.json`).
+
+To hand in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` copies `game/` and `screenshots/` and writes `dossier.json`.
+
+## Files
+
+- `game/index.html`, `game/style.css`: the three screens and their look
+- `game/src/words.js`: the word list and opening words
+- `game/src/rules.js`: overlap, scoring and word checks (pure functions)
+- `game/src/dictionary.js`: word lookup and finding possible next words
+- `game/src/round.js`: one round's state and actions
+- `game/src/tiles.js`: letter tiles, the overlap staircase and the fused ribbon
+- `game/src/ui.js`: draws the how-to-play, round and end screens
+- `game/src/input.js`: keyboard and on-screen keyboard
+- `game/src/shots.js`: screenshot scenes
+- `game/src/main.js`: boot and screen flow
+
+MIT licensed.

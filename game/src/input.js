@@ -1,53 +1,39 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+// Mouse and keyboard in one place: physical keys and the on-screen keyboard both turn into the
+// same small set of commands (letter, enter, back, hint, escape, help).
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+const ROWS = [
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'back'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'enter'],
+  ['hint', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'escape'],
+];
+const LABELS = { back: '⌫', enter: 'Splice ↵', hint: 'Hint ? −5s', escape: 'End Esc' };
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
+export function keyboardHTML() {
+  return ROWS.map((row) => `<div class="key-row">${row.map((key) => `<button type="button" class="key${key.length > 1 ? ` key-${key}` : ''}" data-key="${key}">${LABELS[key] ?? key.toUpperCase()}</button>`).join('')}</div>`).join('');
+}
 
-export function createInput(target) {
-  let left = false;
-  let right = false;
-  let actions = 0;
-
+/** Call `on(command, letter)` for each key press or click; returns nothing, lives as long as the page. */
+export function listen(on) {
   window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    let command = null;
+    if (/^[a-zA-Z]$/.test(key)) command = 'letter';
+    else if (key === 'Enter' || key === ' ') command = 'enter';
+    else if (key === 'Backspace' || key === 'Delete') command = 'back';
+    else if (key === '?' || key === '/' || key === 'Tab') command = 'hint';
+    else if (key === 'Escape') command = 'escape';
+    if (command === null) return;
     event.preventDefault();
-  });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
-  });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
-  window.addEventListener('blur', () => {
-    left = false;
-    right = false;
-  });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
+    on(command, key.toLowerCase());
   });
 
-  return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
-    },
-  };
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-key]');
+    if (!button) return;
+    const key = button.dataset.key;
+    if (key.length === 1) on('letter', key);
+    else on(key, '');
+    button.blur();
+  });
 }
