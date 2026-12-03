@@ -6,7 +6,9 @@
 
 ## SPLICE: the overlapping word chain
 
-A short browser word game. Build one long chain of words where **every word must start with the end of the word before**, then watch the whole chain fuse into a single ribbon word: `STARE` + `REACT` + `ACTOR` + `ORBIT` → `STAREACTORBIT`.
+A short browser word game. Build one long chain of words where **every word must start with the end of the word before**, then watch the whole chain fuse into a single ribbon word: `STAGE` + `AGENT` + `GENTLE` + `LEMON` → `STAGENTLEMON`.
+
+Every word is drawn as one strip of perforated tape. Shared letters are coloured by how many letters overlap and taped to their copy on the row below, so a big overlap shows as a solid welded block between two words.
 
 ## The twist
 
@@ -17,7 +19,7 @@ You don't just chain words, you overlap them. The more letters a new word shares
 | 1              | ACTO**R** → **R**OCKET | ×1 | none |
 | 2              | STA**RE** → **RE**ACT  | ×2 | +2 s |
 | 3              | RE**ACT** → **ACT**OR  | ×3 | +4 s |
-| 4 or more      | W**INTER** → **INTER**EST | ×5 | +6 s |
+| 4 or more      | S**TABLE** → **TABLE**T | ×5 | +6 s |
 
 Points for a word = its letters × the multiplier.
 
@@ -60,7 +62,7 @@ To hand in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` copies `game/`
 - `game/src/rules.js`: overlap, scoring and word checks (pure functions)
 - `game/src/dictionary.js`: word lookup and finding possible next words
 - `game/src/round.js`: one round's state and actions
-- `game/src/tiles.js`: letter tiles, the overlap staircase and the fused ribbon
+- `game/src/tiles.js`: letter strips, the overlap staircase with its welds, the fused ribbon and the spliced logo
 - `game/src/ui.js`: draws the how-to-play, round and end screens
 - `game/src/input.js`: keyboard and on-screen keyboard
 - `game/src/shots.js`: screenshot scenes

@@ -8,10 +8,10 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** The example chain on the how-to-play screen, scored by the real rules. */
 const DEMO_CHAIN = [
-  { word: 'stare', overlap: 0, kind: 'start' },
-  { word: 'react', overlap: 2, mult: 2, points: 10, kind: 'word' },
-  { word: 'actor', overlap: 3, mult: 3, points: 15, kind: 'word' },
-  { word: 'orbit', overlap: 2, mult: 2, points: 10, kind: 'word' },
+  { word: 'stage', overlap: 0, kind: 'start' },
+  { word: 'agent', overlap: 3, mult: 3, points: 15, kind: 'word' },
+  { word: 'gentle', overlap: 4, mult: 5, points: 30, kind: 'word' },
+  { word: 'lemon', overlap: 2, mult: 2, points: 10, kind: 'word' },
 ];
 
 export function createUI() {
@@ -26,7 +26,7 @@ export function createUI() {
 
   function drawTitle(best, wordCount) {
     show('title');
-    $('title-demo').innerHTML = stairHTML(DEMO_CHAIN, { rows: 4, width: 640, maxTile: 54 });
+    $('title-demo').innerHTML = stairHTML(DEMO_CHAIN, { rows: 4, width: 560, maxTile: 54, named: true });
     $('title-ribbon').innerHTML = ribbonHTML(DEMO_CHAIN);
     $('title-count').textContent = `${wordCount.toLocaleString('en-US')}-word SPLICE`;
     $('title-best').textContent = best > 0 ? `Your best: ${best} points` : 'Can you splice 200 points before the fuse runs out?';
@@ -55,11 +55,11 @@ export function createUI() {
     }
 
     // Tiles are rebuilt only when the chain or the typed word changes, so the cursor keeps blinking.
-    const chainKey = `${s.chain.length}|${s.typed}|${s.refused}`;
+    const stair = $('stair');
+    const chainKey = `${s.chain.length}|${s.typed}|${s.refused}|${stair.clientWidth}x${stair.clientHeight}`;
     if (chainKey === lastChain) return;
     lastChain = chainKey;
-    const stair = $('stair');
-    stair.innerHTML = stairHTML(s.chain, { typed: s.typed, refused: s.refused, rows: 4, width: stair.clientWidth || 820 });
+    stair.innerHTML = stairHTML(s.chain, { typed: s.typed, refused: s.refused, rows: 4, width: stair.clientWidth || 820, height: stair.clientHeight || 0 });
     const ribbon = $('ribbon');
     ribbon.innerHTML = `<span class="ribbon-label">Chain</span><div class="ribbon-tiles">${ribbonHTML(s.chain)}</div>`;
 
@@ -88,7 +88,12 @@ export function createUI() {
       ['Chain length', `${chainLetters}<small>letters · ${plural(st.hints, 'hint', 'hints')} · ${plural(st.misses, 'miss', 'misses')}</small>`],
     ].map(([label, value]) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value">${value}</span></div>`).join('');
     $('end-ribbon-title').textContent = st.cuts > 0 ? 'Your chain, fused (✂ marks a cut)' : `Your chain, fused into one ${chainLetters}-letter word`;
-    $('end-ribbon').innerHTML = ribbonHTML(s.chain);
+    // Two even lines of tape, as big as fit: no stray letters left on a third line.
+    const perLine = Math.ceil((chainLetters + st.cuts) / 2);
+    const endRibbon = $('end-ribbon');
+    endRibbon.style.setProperty('--t', `${Math.max(20, Math.min(42, Math.floor(1170 / perLine)))}px`);
+    endRibbon.style.setProperty('--per-line', String(perLine));
+    endRibbon.innerHTML = ribbonHTML(s.chain);
     $('end-words').innerHTML = s.chain.slice(1).map((e) => e.kind === 'cut'
       ? `<span class="chip cut">✂ ${e.word.toUpperCase()}</span>`
       : `<span class="chip"><b class="f${Math.min(e.overlap, 4)}">${e.word.slice(0, e.overlap).toUpperCase()}</b>${e.word.slice(e.overlap).toUpperCase()} <i>×${e.mult} +${e.points}</i></span>`).join('') || '<span class="chip">No splices this time</span>';
