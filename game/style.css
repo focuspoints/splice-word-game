@@ -83,11 +83,16 @@ kbd {
 .badge.preview { outline: 3px solid #fff; }
 
 /* ---- how to play ---- */
-#screen-title { display: grid; grid-template-columns: 1fr 1.08fr; gap: 44px; align-items: center; }
-.logo { margin: 0 0 14px; --t: 92px; line-height: 1; }
-.tagline { font-size: 27px; line-height: 1.35; margin: 0 0 30px; color: var(--text); }
+#screen-title { display: grid; grid-template-columns: 1.12fr 1fr; gap: 40px; align-items: center; }
+.logo { margin: 0; --t: 84px; line-height: 1; }
+.kicker { margin: 10px 0 12px; font-size: 22px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--o1); }
+.tagline { font-size: 25px; line-height: 1.35; margin: 0 0 20px; color: var(--text); }
 .tagline b { color: var(--o2); }
-.demo { background: rgba(255, 255, 255, 0.05); border: 2px solid var(--ink-3); border-radius: 20px; padding: 22px 24px; }
+.demo { background: rgba(255, 255, 255, 0.05); border: 2px solid var(--ink-3); border-radius: 20px; padding: 20px 22px 22px; }
+.demo-arrow { margin: 16px 0 10px; text-align: center; font-size: 19px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.demo-arrow span { color: var(--o2); }
+.demo-ribbon { --t: 46px; display: flex; justify-content: center; }
+.eg.no { color: #ffb0b0; }
 .title-right h2 { margin: 0 0 10px; font-size: 30px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--o2); }
 .rules { margin: 0 0 18px; padding-left: 30px; font-size: 21px; line-height: 1.38; }
 .rules li { margin-bottom: 9px; padding-left: 4px; }
@@ -190,3 +195,16 @@ kbd {
 .chip i { font-style: normal; font-weight: 600; font-size: 16px; color: var(--muted); }
 .chip b.f1 { color: var(--o1); } .chip b.f2 { color: var(--o2); } .chip b.f3 { color: var(--o3); } .chip b.f4 { color: var(--o4); }
 .chip.cut { color: var(--muted); border: 2px dashed var(--muted); }
+
+/* ---- welds: a shared letter is drawn joined to its copy on the row below ---- */
+.stair-inner { isolation: isolate; }
+.stair-row .tile.join { position: relative; }
+.stair-row .tile.join::after {
+  content: ''; position: absolute; z-index: -1; left: 50%; top: 60%;
+  width: 34%; height: calc(var(--t) * 0.9); transform: translateX(-50%);
+  background: inherit; border-radius: 4px;
+}
+
+.badge.newest { font-size: max(19px, calc(var(--t) * 0.42)); padding: 6px 14px; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 24px currentColor; }
+.badge.newest b { text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-value { font-size: 26px; line-height: 1.15; }

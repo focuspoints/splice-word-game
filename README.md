@@ -25,9 +25,11 @@ Points for a word = its letters × the multiplier.
 
 1. A round opens with one word. A 90-second fuse starts burning.
 2. Type a word that begins with the last letters of the chain's newest word. The game finds the longest overlap for you, and as you type it lines your letters up under the shared ones and shows the multiplier you're heading for.
-3. Words need 3+ letters, can't repeat, can't hide entirely inside the previous word, and must be in the bundled 1,700-word SPLICE list (`game/src/words.js`).
-4. Overlaps of 2+ letters add time to the fuse. When it burns out, the round ends and you see your score, biggest overlap, best word and the whole fused chain.
-5. Stuck? A hint shows how a good next word starts and costs 5 seconds. At a true dead end, the hint cuts the chain and you carry on from a fresh word.
+3. Words need 3+ letters, can't repeat, can't hide entirely inside the previous word, and must be in the bundled 1,969-word SPLICE list (`game/src/words.js`).
+4. Share the end, not the whole word: each word keeps at least one letter of its own, so `BAKE` → `BAKER` is refused as a stretch, not a splice.
+5. A refused word stays on screen in red with the reason; the next letter you type starts a fresh word.
+6. Overlaps of 2+ letters add time to the fuse. When it burns out, the round ends and you see your score, biggest overlap, best word and the whole fused chain.
+7. Stuck? A hint shows how a good next word starts and costs 5 seconds. At a true dead end, the hint cuts the chain and you carry on from a fresh word.
 
 ## Controls
 
@@ -47,7 +49,7 @@ node serve.ts
 
 Then open http://localhost:8080. No install, no build step, no network: everything (including the Rubik font, under the SIL Open Font License) is a file under `game/`.
 
-Screenshot scenes are real game screens staged with scripted keystrokes: `?shot=start`, `?shot=play`, `?shot=miss`, `?shot=end` (see `shots.json`).
+Screenshot scenes are real game screens staged with scripted keystrokes: `?shot=start`, `?shot=play`, `?shot=miss`, `?shot=end` (see `shots.json`). With `node serve.ts` running, `node capture-shots.ts` regenerates `screenshots/` in headless Chrome.
 
 To hand in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` copies `game/` and `screenshots/` and writes `dossier.json`.
 

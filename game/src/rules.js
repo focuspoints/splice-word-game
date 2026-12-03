@@ -19,11 +19,11 @@ export function overlapInfo(length) {
 }
 
 /**
- * The longest run of letters that ends `previous` and starts `next`, leaving `next` at least
- * one new letter. 0 when they do not overlap at all.
+ * The longest run of letters that ends `previous` and starts `next`, leaving each word at least
+ * one letter of its own (so BAKE -> BAKER is a stretch, not a splice). 0 when they do not overlap.
  */
 export function overlapLength(previous, next) {
-  const most = Math.min(previous.length, next.length - 1);
+  const most = Math.min(previous.length - 1, next.length - 1);
   for (let k = most; k >= 1; k -= 1) {
     if (previous.endsWith(next.slice(0, k))) return k;
   }
@@ -36,10 +36,10 @@ export function overlapLength(previous, next) {
  * `overlap` while the player is still part-way through a long overlap, e.g. R under STA|RE).
  */
 export function previewOverlap(previous, partial) {
-  for (let k = Math.min(previous.length, partial.length); k >= 1; k -= 1) {
+  for (let k = Math.min(previous.length - 1, partial.length); k >= 1; k -= 1) {
     if (previous.endsWith(partial.slice(0, k))) return { overlap: k, align: k };
   }
-  for (let k = partial.length + 1; k <= previous.length; k += 1) {
+  for (let k = partial.length + 1; k <= previous.length - 1; k += 1) {
     if (partial.length > 0 && previous.slice(-k).startsWith(partial)) return { overlap: partial.length, align: k };
   }
   return { overlap: 0, align: 0 };
@@ -56,13 +56,16 @@ export function scoreWord(word, overlap) {
  */
 export function judgeWord(word, previous, used, dictionary) {
   const shown = word.toUpperCase();
-  if (word.length < MIN_LETTERS) return { ok: false, reason: `Words need ${MIN_LETTERS}+ letters.` };
-  if (used.has(word)) return { ok: false, reason: `${shown} is already in your chain.` };
-  if (!dictionary.has(word)) return { ok: false, reason: `${shown} is not in the SPLICE word list.` };
-  if (previous.endsWith(word)) return { ok: false, reason: `${shown} hides inside ${previous.toUpperCase()}: add new letters.` };
+  if (word.length < MIN_LETTERS) return { ok: false, tag: 'too short', reason: `Words need ${MIN_LETTERS}+ letters.` };
+  if (used.has(word)) return { ok: false, tag: 'used', reason: `${shown} is already in your chain.` };
+  if (!dictionary.has(word)) return { ok: false, tag: 'not in list', reason: `${shown} is not in the SPLICE word list.` };
+  if (previous.endsWith(word)) return { ok: false, tag: 'no new letters', reason: `${shown} hides inside ${previous.toUpperCase()}: add new letters.` };
+  if (word.startsWith(previous)) {
+    return { ok: false, tag: 'stretch', reason: `${shown} only stretches ${previous.toUpperCase()}: share its end, not the whole word.` };
+  }
   const overlap = overlapLength(previous, word);
   if (overlap === 0) {
-    return { ok: false, reason: `${shown} must begin with the end of ${previous.toUpperCase()} (…${previous.slice(-1).toUpperCase()}).` };
+    return { ok: false, tag: 'no overlap', reason: `${shown} must begin with the end of ${previous.toUpperCase()} (…${previous.slice(-1).toUpperCase()}).` };
   }
   const info = overlapInfo(overlap);
   return { ok: true, overlap, points: scoreWord(word, overlap), bonus: info.bonus, label: info.label, mult: info.mult };

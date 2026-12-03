@@ -14,20 +14,25 @@
   <section id="screen-title" class="screen" aria-labelledby="title-logo">
     <div class="title-left">
       <h1 id="title-logo" class="logo" aria-label="SPLICE"></h1>
-      <p class="tagline">Every word must <b>start with the end</b> of the last one.<br>Overlap more letters, score more.</p>
-      <div id="title-demo" class="demo" aria-label="Example chain: STARE, REACT, ACTOR, ORBIT"></div>
+      <p class="kicker">the overlapping word chain</p>
+      <p class="tagline">Start each word with the <b>end</b> of the last one.<br>The more letters you <b>share</b>, the more you score.</p>
+      <div class="demo">
+        <div id="title-demo" aria-label="Example chain: STARE, REACT, ACTOR, ORBIT"></div>
+        <p class="demo-arrow"><span>↓</span> the whole chain fuses into one word <span>↓</span></p>
+        <div id="title-ribbon" class="demo-ribbon" aria-label="STAREACTORBIT"></div>
+      </div>
     </div>
     <div class="title-right">
       <h2>How to play</h2>
       <ol class="rules">
-        <li><b>Splice</b> a word onto the chain: it must begin with the last letters of the word before. <span class="eg">STA<u>RE</u> → <u>RE</u>ACT</span></li>
+        <li><b>Splice</b> on a word that begins with the last letters of the word before: <span class="eg">STA<u>RE</u> → <u>RE</u>ACT</span></li>
         <li>Points = letters × <b>overlap multiplier</b>:
           <span class="mults">
             <span class="m m1">1 letter ×1</span><span class="m m2">2 ×2</span><span class="m m3">3 ×3</span><span class="m m4">4+ ×5</span>
           </span>
         </li>
         <li>The fuse burns for <b>90 seconds</b>. Overlaps of 2+ letters add <b>+2s / +4s / +6s</b>.</li>
-        <li>3+ letters, no repeats, words from the <b id="title-count">SPLICE</b> word list.</li>
+        <li>3+ letters, no repeats, from the <b id="title-count">SPLICE</b> list. Share the end, not the whole word: <span class="eg no">BAKE → BAKER ✗</span></li>
         <li>Stuck? <b>Hint</b> shows how a word starts (−5s). At a dead end it cuts to a fresh word.</li>
       </ol>
       <h2>Controls</h2>
@@ -37,7 +42,7 @@
         <li><kbd>⌫</kbd> delete</li>
         <li><kbd>?</kbd> or <kbd>Tab</kbd> hint</li>
         <li><kbd>Esc</kbd> end round</li>
-        <li><kbd>🖱</kbd> click the on-screen keys</li>
+        <li><kbd>🖱</kbd> on-screen keys</li>
       </ul>
       <button id="start-button" class="big-button" type="button" data-key="enter">Press <kbd>Enter</kbd> to light the fuse</button>
       <p id="title-best" class="best-line"></p>
@@ -74,7 +79,7 @@
     <div class="end-score"><span id="end-score">0</span><span class="end-score-label">points</span></div>
     <p id="end-best" class="end-best"></p>
     <div id="end-stats" class="end-stats"></div>
-    <h3 class="end-ribbon-title">Your spliced chain</h3>
+    <h3 id="end-ribbon-title" class="end-ribbon-title">Your chain, fused into one word</h3>
     <div id="end-ribbon" class="end-ribbon"></div>
     <h3 class="end-ribbon-title">Every splice</h3>
     <div id="end-words" class="end-words"></div>

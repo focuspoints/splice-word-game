@@ -17,6 +17,7 @@ export function createRound({ dictionary, random, startWord, duration = ROUND_SE
     timeLeft: duration,
     feedback: { kind: 'info', text: `Your chain starts with ${first.toUpperCase()}. Type a word that begins with its end.` },
     hint: null,
+    refused: null,
     pulse: 0,
     stats: { hints: 0, misses: 0, cuts: 0, bestOverlap: null, bestWord: null },
     over: false,
@@ -30,12 +31,20 @@ export function createRound({ dictionary, random, startWord, duration = ROUND_SE
   }
 
   function type(letter) {
-    if (state.over || state.typed.length >= MAX_TYPED) return;
+    if (state.over) return;
+    // A refused word stays on screen in red until the next letter starts a fresh word.
+    if (state.refused) {
+      state.typed = '';
+      state.refused = null;
+    }
+    if (state.typed.length >= MAX_TYPED) return;
     state.typed += letter.toLowerCase();
   }
 
   function erase() {
-    if (!state.over) state.typed = state.typed.slice(0, -1);
+    if (state.over) return;
+    state.refused = null;
+    state.typed = state.typed.slice(0, -1);
   }
 
   function submit() {
@@ -49,6 +58,7 @@ export function createRound({ dictionary, random, startWord, duration = ROUND_SE
     const verdict = judgeWord(word, previous, state.used, dictionary);
     if (!verdict.ok) {
       state.stats.misses += 1;
+      state.refused = verdict.tag;
       say('bad', verdict.reason);
       return;
     }

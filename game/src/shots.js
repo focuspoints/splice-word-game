@@ -2,8 +2,10 @@
 // scripted keystrokes (no mock-ups): the same words always give the same screen.
 import { createRound } from './round.js';
 
-const PLAY_WORDS = ['react', 'actor', 'orbit', 'item', 'temple'];
-const END_WORDS = ['react', 'actor', 'torch', 'chart', 'artist', 'stone', 'needle', 'leather', 'erase', 'seven', 'tenor', 'enamel', 'elder', 'error', 'orbit', 'item', 'temple'];
+const PLAY_WORDS = ['react', 'actor', 'torch', 'orchard'];
+// One refused word (tenor) and one hint along the way, as in a real round.
+const END_WORDS = ['react', 'actor', 'torch', 'orchard', 'dragon', 'once', 'center', 'error', 'orbit', 'item', 'temple',
+  'leather', 'erase', 'seven', 'tenor', 'event', 'venture', 'reach', 'chart', 'artist'];
 
 function typeWord(round, word) {
   for (const ch of word) round.type(ch);
@@ -26,8 +28,8 @@ export function stageShot(name, { dictionary, random }) {
   const round = createRound({ dictionary, random, startWord: 'stare' });
   if (name === 'play') {
     play(round, PLAY_WORDS);
-    typeWord(round, 'lem');
-    round.state.timeLeft = 47.2;
+    typeWord(round, 'dre');
+    round.state.timeLeft = 52.4;
     return { screen: 'play', round };
   }
   if (name === 'miss') {

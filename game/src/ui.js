@@ -26,7 +26,8 @@ export function createUI() {
 
   function drawTitle(best, wordCount) {
     show('title');
-    $('title-demo').innerHTML = stairHTML(DEMO_CHAIN, { rows: 4, width: 560, maxTile: 46 });
+    $('title-demo').innerHTML = stairHTML(DEMO_CHAIN, { rows: 4, width: 640, maxTile: 54 });
+    $('title-ribbon').innerHTML = ribbonHTML(DEMO_CHAIN);
     $('title-count').textContent = `${wordCount.toLocaleString('en-US')}-word SPLICE`;
     $('title-best').textContent = best > 0 ? `Your best: ${best} points` : 'Can you splice 200 points before the fuse runs out?';
   }
@@ -54,11 +55,11 @@ export function createUI() {
     }
 
     // Tiles are rebuilt only when the chain or the typed word changes, so the cursor keeps blinking.
-    const chainKey = `${s.chain.length}|${s.typed}`;
+    const chainKey = `${s.chain.length}|${s.typed}|${s.refused}`;
     if (chainKey === lastChain) return;
     lastChain = chainKey;
     const stair = $('stair');
-    stair.innerHTML = stairHTML(s.chain, { typed: s.typed, rows: 4, width: stair.clientWidth || 820 });
+    stair.innerHTML = stairHTML(s.chain, { typed: s.typed, refused: s.refused, rows: 4, width: stair.clientWidth || 820 });
     const ribbon = $('ribbon');
     ribbon.innerHTML = `<span class="ribbon-label">Chain</span><div class="ribbon-tiles">${ribbonHTML(s.chain)}</div>`;
 
@@ -86,6 +87,7 @@ export function createUI() {
       ['Best word', bestWord],
       ['Chain length', `${chainLetters}<small>letters · ${plural(st.hints, 'hint', 'hints')} · ${plural(st.misses, 'miss', 'misses')}</small>`],
     ].map(([label, value]) => `<div class="stat"><span class="stat-label">${label}</span><span class="stat-value">${value}</span></div>`).join('');
+    $('end-ribbon-title').textContent = st.cuts > 0 ? 'Your chain, fused (✂ marks a cut)' : `Your chain, fused into one ${chainLetters}-letter word`;
     $('end-ribbon').innerHTML = ribbonHTML(s.chain);
     $('end-words').innerHTML = s.chain.slice(1).map((e) => e.kind === 'cut'
       ? `<span class="chip cut">✂ ${e.word.toUpperCase()}</span>`
